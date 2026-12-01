@@ -1,0 +1,11 @@
+results/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+*.npy
+*.npz
+*.hdf5
+*.mgz
+data/
+.venv/
