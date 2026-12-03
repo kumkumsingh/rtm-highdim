@@ -117,7 +117,6 @@ def load_data():
 
 # 2. Fit (train only), predict, evaluate (test)
 def fit_and_evaluate(rdm, y_train, y_test, label="real"):
-    # what is n_img?  it is the number of images, which is the number of rows (or columns) in the RDM
     n_img = rdm.shape[0]
 
     # Stimulus: RDM as "distance matrix", identity as "source response"
@@ -263,35 +262,35 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rdm, y_train, y_test, vertex_idx = load_data()
 
-    # params, pred, r2_train, r2_test = fit_and_evaluate(rdm, y_train, y_test, label="real")
+    params, pred, r2_train, r2_test = fit_and_evaluate(rdm, y_train, y_test, label="real")
 
-    # results = params.copy() if isinstance(params, pd.DataFrame) else pd.DataFrame(params)
-    # results.insert(0, "vertex", vertex_idx)
-    # results["r2_train"] = r2_train
-    # results["r2_test"] = r2_test
+    results = params.copy() if isinstance(params, pd.DataFrame) else pd.DataFrame(params)
+    results.insert(0, "vertex", vertex_idx)
+    results["r2_train"] = r2_train
+    results["r2_test"] = r2_test
 
-    # results.to_csv(OUT_DIR / "cf_results.csv", index=False)
-    # np.save(OUT_DIR / "pred.npy", pred.astype(np.float32))
-    # print(f"saved to {OUT_DIR}")
-    # print(results.describe()) 
-    # print(results.sort_values("r2_test", ascending=False).head(10))
-    # print(results["center_index"].value_counts().head())
+    results.to_csv(OUT_DIR / "cf_results.csv", index=False)
+    np.save(OUT_DIR / "pred.npy", pred.astype(np.float32))
+    print(f"saved to {OUT_DIR}")
+    print(results.describe()) 
+    print(results.sort_values("r2_test", ascending=False).head(10))
+    print(results["center_index"].value_counts().head())
 
 
     #  # --- show some predictions next to the real betas ---
-    # np.set_printoptions(precision=3, suppress=True)
-    # print("pred shape:", pred.shape)
-    # for v in range(3):                       # first 3 vertices
-    #     print(f"\nvertex {vertex_idx[v]}")
-    #     print("  predicted :", pred[v, :8])   # first 8 images
-    #     print("  train     :", y_train[v, :8])
-    #     print("  test      :", y_test[v, :8])
+    np.set_printoptions(precision=3, suppress=True)
+    print("pred shape:", pred.shape)
+    for v in range(3):                       # first 3 vertices
+        print(f"\nvertex {vertex_idx[v]}")
+        print("  predicted :", pred[v, :8])   # first 8 images
+        print("  train     :", y_train[v, :8])
+        print("  test      :", y_test[v, :8])
 
     # # --- plots (saved as PNG in OUT_DIR, and shown on screen) ---
-    plot_rdm(rdm)
-    # plot_prediction_fit(rdm, y_test, pred, results, n_best=3)
-    # print(f"plots saved to {OUT_DIR}")
-    # plt.show()
+    # plot_rdm(rdm)
+    plot_prediction_fit(rdm, y_test, pred, results, n_best=3)
+    print(f"plots saved to {OUT_DIR}")
+    plt.show()
 
 
 if __name__ == "__main__":
