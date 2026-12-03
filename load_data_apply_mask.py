@@ -12,7 +12,7 @@ y_test  = np.load(ROOT / "betasMasks/subj02_betas_list_nativesurface_test.npy", 
 
 print("BEFORE mask")
 print("  rdm (condensed):", rdm_c.shape)
-print("  mask           :", mask.shape, "True:", int(mask.sum()))
+print("  mask           :", mask.shape, "Mask is all True:", int(mask.sum()))
 print("  train          :", y_train.shape)   # (vertices, images)
 print("  test           :", y_test.shape)
 
