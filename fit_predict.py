@@ -23,11 +23,17 @@ import matplotlib.pyplot as plt
 from scipy.spatial.distance import squareform
 
 from prfmodel.fitters import GridFitter, LeastSquaresFitter
-from prfmodel.models.cf import GaussianCFModel
+from prfmodel.models.cf import CFStimulusEncoder, GaussianCFModel
 from prfmodel.stimuli import CFStimulus
 from prfmodel.utils import batched, calculate_r_squared
 
 pd.set_option("display.precision", 3)
+
+import tensorflow as tf
+n = os.cpu_count()
+tf.config.threading.set_intra_op_parallelism_threads(n)   # threads inside one operation
+tf.config.threading.set_inter_op_parallelism_threads(2)   # operations run side by side
+print("CPU cores:", n)
 
 # --------------------------------------------------------------------------
 # Settings
@@ -48,17 +54,32 @@ N_VERTICES  = None     # None = all 35,278 target vertices
 CENTER_STEP = 1      # 1 = every image as candidate center; 10 = every 10th image 
 
 # Old value
-SIGMAS      = np.geomspace(0.05, 1.0, 10)   # in RDM units (RDM runs ~0.17-1.8)
+# SIGMAS      = np.geomspace(0.05, 1.0, 10)   # in RDM units (RDM runs ~0.17-1.8)
 
-# New value lets try it 
+# New value lets try it
 
-SIGMAS = np.geomspace(0.1, 2.5, 15)
+# SIGMAS = np.geomspace(0.1, 2.5, 15)
+
+# Best selected and it selects 3705
+SIGMAS = np.geomspace(0.35, 2.0, 10)
+
 
 # old GRID_BATCH  was 10 and now lets try 5
 GRID_BATCH = 5
 LS_BATCH   = 200
 PRED_BATCH = 200
 
+class IdentityCFEncoder(CFStimulusEncoder):
+    """
+    Same as prfmodel's CFStimulusEncoder, but skips 'response @ source_response'.
+
+    Our source response is the identity matrix (image j shown in column j), so
+    response @ identity == response. Returning the response directly gives exactly
+    the same prediction without 10,000 x 10,000 multiplications per candidate.
+    """
+
+    def call(self, stimulus, response, parameters):
+        return response
 
 # --------------------------------------------------------------------------
 # 1. Load data and apply the image mask
@@ -119,12 +140,19 @@ def load_data():
 def fit_and_evaluate(rdm, y_train, y_test, label="real"):
     n_img = rdm.shape[0]
 
+   # Original
+    # source_response=np.eye(n_img, dtype=np.float32)
+    # new
+    # source_response=np.zeros((n_img, 1), dtype=np.float32),
     # Stimulus: RDM as "distance matrix", identity as "source response"
     stimulus = CFStimulus(
-        distance_matrix=rdm,
-        source_response=np.eye(n_img, dtype=np.float32),
-    )
-    cf_model = GaussianCFModel()
+          distance_matrix=rdm,
+          source_response=np.zeros((n_img, 1), dtype=np.float32),
+      )
+
+    # Gaussian CF model as in Practical 4, with the identity encoder (no identity multiplication)
+    # cf_model = GaussianCFModel()
+    cf_model = GaussianCFModel(encoding_model=IdentityCFEncoder)
 
     grid_param_ranges = {
         "center_index": np.arange(0, n_img, CENTER_STEP),  # candidate preferred images
