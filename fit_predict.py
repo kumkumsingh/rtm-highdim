@@ -61,7 +61,7 @@ CENTER_STEP = 1      # 1 = every image as candidate center; 10 = every 10th imag
 # SIGMAS = np.geomspace(0.1, 2.5, 15)
 
 # Best selected and it selects 3705
-SIGMAS = np.geomspace(0.35, 2.0, 10)
+SIGMAS = np.geomspace(0.35, 2.0, 15)
 
 
 # old GRID_BATCH  was 10 and now lets try 5
