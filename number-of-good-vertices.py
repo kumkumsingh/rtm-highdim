@@ -3,6 +3,7 @@ import pandas as pd
 files = {
     "step 1, 5 σ":   "results/subj02_cf_TO-1/step1_sig5/cf_results.csv",
     "step 1, 10 σ":  "results/subj02_cf_TO-1/step1_sig10/cf_results.csv",
+    "step 1, 15 σ":  "results/subj02_cf_TO-1/step1_sig15/cf_results.csv",
     "step 10, 5 σ":  "results/subj02_cf_TO-1/step10_sig5/cf_results.csv",
     "step 10, 10 σ": "results/subj02_cf_TO-1/step10_sig10/cf_results.csv",
 }

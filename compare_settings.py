@@ -16,10 +16,11 @@ OUT = ROOT / "results/compare_settings"
 
 # label: (csv path, run time in hours as measured from the progress bar; None if unknown)
 RUNS = {
-    "step 1, 10 σ":  (ROOT / "results/subj02_cf_TO-1/step1_sig10/cf_results.csv",  8.38),   # 8:22:37 (with identity multiplication)
-    "step 1, 5 σ":   (ROOT / "results/subj02_cf_TO-1/step1_sig5/cf_results.csv",   2.85),   # 2:51:11
-    "step 10, 5 σ":  (ROOT / "results/subj02_cf_TO-1/step10_sig5/cf_results.csv",  None),
-    "step 10, 10 σ": (ROOT / "results/subj02_cf_TO-1/step10_sig10/cf_results.csv", None),
+    "step 1, 10 σ":  (ROOT / "results/subj02_cf_TO-1/step1_sig10/cf_results.csv",  4.19), 
+    "step 1, 5 σ":   (ROOT / "results/subj02_cf_TO-1/step1_sig5/cf_results.csv",   2.85),
+    "step 1, 15 σ": (ROOT / "results/subj02_cf_TO-1/step1_sig15/cf_results.csv", 8),   
+    "step 10, 5 σ":  (ROOT / "results/subj02_cf_TO-1/step10_sig5/cf_results.csv",  1),
+    "step 10, 10 σ": (ROOT / "results/subj02_cf_TO-1/step10_sig10/cf_results.csv", 0.5),
 }
 REFERENCE = "step 1, 10 σ"      # finest setting = reference
 GOOD_R2 = 0.05                  # "good" vertices: reference test R2 above this

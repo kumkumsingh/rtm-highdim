@@ -3,7 +3,7 @@ Is a coarse sigma grid (5 values) good enough?
 
 For every good vertex we keep its center image (from your step-1 results) and
 compute train and test R2 for MANY sigma values between 0.35 and 2.0.
-Then we simulate grids with 2, 3, 5, 10, 20 and 100 sigma values:
+Then we simulate grids with 2, 3, 5, 10, 15, 20 and 100 sigma values:
 each grid picks the sigma with the best TRAIN fit (like GridFitter),
 and we look at the TEST R2 of that choice.
 
@@ -31,7 +31,7 @@ RESULTS_CSV = ROOT / "results/subj02_cf_TO-1/step1_sig10/cf_results.csv"   # giv
 OUT_PNG     = ROOT / "sigma_grid_proof.png"
 
 SIG_LO, SIG_HI = 0.35, 2.0
-GRIDS  = [2, 3, 5, 10, 20, 100]     # number of sigma values to compare (100 = "fine")
+GRIDS  = [2, 3, 5, 10, 15, 20, 100]  # number of sigma values to compare (100 = "fine"); 15 = your step-1 / 15-sigma run
 GOOD   = 0.1                        # good vertex = test R2 above this
 CHUNK  = 500                        # vertices per chunk (lower if RAM is tight)
 
