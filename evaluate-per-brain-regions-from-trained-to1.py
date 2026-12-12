@@ -1,87 +1,3 @@
-# """
-# CF results per ROI (the 12 ROIs of the representational_tuning repo).
-
-# Labels: betasMasks/short.reduced.subj02.testrois.npy  -> one ROI number (1-12) per betas row
-# Run from the project folder:  python roi_eval.py
-# """
-# from pathlib import Path
-
-# import matplotlib.pyplot as plt
-# import numpy as np
-# import pandas as pd
-
-# ROOT = Path(__file__).resolve().parent
-# SUBJ = "subj02"
-# RESULTS_CSV = ROOT / "results/subj02_cf_TO-1/step1_sig5/cf_results.csv"
-# OUT = RESULTS_CSV.parent                      # where the summary table and plot are saved
-
-# # ---- 1. ROI labels (one per row of the betas) ----
-# lab = np.load(ROOT / f"betasMasks/short.reduced.{SUBJ}.testrois.npy", allow_pickle=True).astype(int)
-# lh  = np.load(ROOT / f"betasMasks/lh.short.reduced.{SUBJ}.testrois.npy", allow_pickle=True)
-# print(lab.shape, len(lh))
-# print(dict(zip(*np.unique(lab, return_counts=True))))
-
-# # the 12 ROIs, same numbers as `rois` in the repo's src/utils/utils.py
-# roi_names = {1: "V1", 2: "V2", 3: "V3", 4: "hV4", 5: "VO-1", 6: "VO-2",
-#              7: "PHC-1", 8: "PHC-2", 9: "LO-1", 10: "LO-2", 11: "TO-1", 12: "TO-2"}
-
-# # ---- 2. results + ROI of each vertex ----
-# res = pd.read_csv(RESULTS_CSV, sep=None, engine="python")
-# assert res["vertex"].max() < len(lab), "label file has fewer rows than the betas"
-
-# v = res["vertex"].to_numpy().astype(int)
-# res["roi_id"] = lab[v]
-# res["roi"] = res["roi_id"].map(roi_names)
-# res["hemi"] = np.where(v < len(lh), "lh", "rh")
-
-# failed = res["r2_train"] < 1e-6                # least-squares failures
-# print(f"least-squares failures left out: {failed.sum()}")
-# res = res[~failed]
-
-# # ---- 3. summary per ROI ----
-# summary = res.groupby("roi").agg(
-#     vertices=("r2_test", "size"),
-#     median_test_R2=("r2_test", "median"),
-#     mean_test_R2=("r2_test", "mean"),
-#     median_train_R2=("r2_train", "median"),
-#     n_above_0_1=("r2_test", lambda x: int((x > 0.1).sum())),
-#     share_above_0_1=("r2_test", lambda x: (x > 0.1).mean()),
-#     best_test_R2=("r2_test", "max"),
-#     median_sigma=("sigma", "median"),
-# ).sort_values("median_test_R2", ascending=False)
-
-# pd.set_option("display.width", 200)
-# print(summary.to_string(float_format=lambda x: f"{x:.4f}"))
-# summary.to_csv(OUT / "roi_summary.csv")
-
-# print("\nmedian test R2 per hemisphere:")
-# print(res.pivot_table(index="roi", columns="hemi", values="r2_test", aggfunc="median")
-#          .reindex(summary.index).to_string(float_format=lambda x: f"{x:.4f}"))
-
-# # ---- 4. plots (ROIs in anatomical order V1 -> TO-2) ----
-# order = [n for n in roi_names.values() if n in summary.index]
-# s = summary.reindex(order)
-
-# fig, ax = plt.subplots(1, 3, figsize=(17, 4.8))
-
-# ax[0].boxplot([res.loc[res["roi"] == n, "r2_test"] for n in order], showfliers=False)
-# ax[0].set_xticks(range(1, len(order) + 1)); ax[0].set_xticklabels(order, rotation=45)
-# ax[0].axhline(0, color="k", lw=0.8)
-# ax[0].set_ylabel("test R²"); ax[0].set_title("Test R² per ROI")
-
-# ax[1].bar(order, s["share_above_0_1"] * 100)
-# ax[1].set_xticks(range(len(order))); ax[1].set_xticklabels(order, rotation=45)
-# ax[1].set_ylabel("% vertices with test R² > 0.1"); ax[1].set_title("Share of well-predicted vertices")
-
-# ax[2].bar(order, s["median_sigma"], color="gray")
-# ax[2].set_xticks(range(len(order))); ax[2].set_xticklabels(order, rotation=45)
-# ax[2].set_ylabel("median σ (RDM units)"); ax[2].set_title("Tuning width per ROI")
-
-# fig.suptitle(f"CF model on the TO-1 RDM, {SUBJ}: results per ROI", fontsize=13)
-# fig.tight_layout()
-# fig.savefig(OUT / "roi_summary.png", dpi=150)
-# print(f"\nsaved roi_summary.csv and roi_summary.png in {OUT}")
-# plt.show()
 
 """
 Correlation r between prediction and TEST betas, per vertex, shown per ROI.
@@ -107,7 +23,9 @@ RESULTS_CSV = ROOT / "results/subj02_cf_TO-1/step1_sig5/cf_results.csv"
 RDM_PATH    = ROOT / f"rdm/{SUBJ}/{SUBJ}_TO-1_fullrdm_correlation_train.npy"
 MASK_PATH   = ROOT / f"betasMasks/{SUBJ}_betas_list_nativesurface_train_test_mask.npy"
 TEST_PATH   = ROOT / f"betasMasks/{SUBJ}_betas_list_nativesurface_test.npy"
+TRAIN_PATH  = ROOT / f"betasMasks/{SUBJ}_betas_list_nativesurface_train.npy"      # new
 LABELS      = ROOT / f"betasMasks/short.reduced.{SUBJ}.testrois.npy"
+LABELS_LH   = ROOT / f"betasMasks/lh.short.reduced.{SUBJ}.testrois.npy" 
 OUT = RESULTS_CSV.parent
 CHUNK = 1000                     # vertices per chunk (lower if RAM is tight)
 
@@ -115,6 +33,20 @@ roi_names = {1: "V1", 2: "V2", 3: "V3", 4: "hV4", 5: "VO-1", 6: "VO-2",
              7: "PHC-1", 8: "PHC-2", 9: "LO-1", 10: "LO-2", 11: "TO-1", 12: "TO-2"}
 order = list(roi_names.values())
 
+lab = np.load(LABELS, allow_pickle=True).astype(int)
+y_train_check = np.load(TRAIN_PATH, mmap_mode="r")
+y_test_check  = np.load(TEST_PATH,  mmap_mode="r")
+
+# 1. look at the labels
+print("first 20 labels :", lab[:20])
+print("last 20 labels  :", lab[-20:])
+print("counts per label:", dict(zip(*np.unique(lab, return_counts=True))))
+
+# 2. same number of rows as the betas?
+print("labels :", lab.shape[0])
+print("train  :", y_train_check.shape)
+print("test   :", y_test_check.shape)
+print("match  :", lab.shape[0] == y_train_check.shape[0] == y_test_check.shape[0])
 
 def gaussian(d, sigma):
     """prfmodel's Gaussian CF tuning (rows = vertices)."""
@@ -124,7 +56,7 @@ def gaussian(d, sigma):
 
 def main():
     res = pd.read_csv(RESULTS_CSV, sep=None, engine="python")
-    res = res[res["r2_train"] > 1e-6].reset_index(drop=True)       # leave out LS failures
+    res = res[res["r2_train"] > 1e-6].reset_index(drop=True)
     lab = np.load(LABELS, allow_pickle=True).astype(int)
     res["roi"] = pd.Series(lab[res["vertex"].to_numpy().astype(int)]).map(roi_names)
 
